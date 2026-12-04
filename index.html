@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ماجرای ربات گنج‌یاب پایتون | طراح بازی: مرضیه آقاعلی</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:#0b1530;color:#eaf0ff;min-height:100vh;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#101f45;flex-wrap:wrap}
+#top b{font-size:15px;color:#ffd43b}
+#dots{display:flex;gap:5px;flex:1;justify-content:center;flex-wrap:wrap}
+.d{width:27px;height:27px;border-radius:50%;background:#26365f;font-size:12px;display:grid;place-items:center;cursor:pointer;border:2px solid transparent}
+.d.on{border-color:#ffd43b}.d.ok{background:#2ea043}.d.lk{opacity:.35;cursor:default}
+#sc{font-size:13px}
+#c{width:100%;height:38vh;min-height:230px;touch-action:none;display:block;background:radial-gradient(#1c3a78,#0b1530)}
+#p{padding:10px;display:grid;gap:8px;max-width:900px;width:100%;margin:auto}
+#tag{font-size:12px;color:#ffd43b}
+#story{background:#16264f;padding:10px;border-radius:10px;font-size:14px;line-height:1.9}
+#code{direction:ltr;text-align:left;background:#0a0f1f;border-radius:10px;padding:10px;font:15px/2.1 Consolas,monospace;color:#d6e2ff;white-space:pre;overflow-x:auto}
+select{font:inherit;background:#ffd43b;color:#111;border:0;border-radius:6px;padding:1px 4px}
+#out{direction:ltr;text-align:left;background:#05080f;color:#7ee787;font:13px/1.7 Consolas,monospace;padding:8px;border-radius:8px;min-height:46px;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}
+.r{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;padding:9px 14px;border:0;border-radius:10px;background:#3776ab;color:#fff;cursor:pointer;flex:1}
+button.g{background:#2ea043}button.y{background:#ffd43b;color:#111}
+.m{position:fixed;inset:0;background:#000d;display:none;place-items:center;padding:12px;z-index:9}
+.m.s{display:grid}
+.bx{background:#101f45;border:2px solid #ffd43b;border-radius:14px;padding:16px;max-width:540px;width:100%;max-height:92vh;overflow:auto;line-height:1.95;text-align:center}
+.bx h2{color:#ffd43b;font-size:19px}.bx small{opacity:.8}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin:8px 0}
+a{color:#ffd43b}
+.cr{background:#16264f;border-radius:10px;padding:8px;margin:8px 0;font-size:13px}
+</style></head><body>
+<div id="top"><b>🤖 ربات گنج‌یاب پایتون</b><div id="dots"></div><span id="sc"></span><button id="bs" title="صدا" style="flex:0;padding:3px 9px">🔊</button><button id="bm" title="موسیقی" style="flex:0;padding:3px 9px">🎵</button></div>
+<canvas id="c"></canvas>
+<div id="p"><div id="tag"></div><div id="story"></div><div id="code"></div><div id="out"></div>
+<div class="r"><button class="g" id="run">▶ اجرا کن</button><button id="hint">💡 دستیار هوشمند</button><button class="y" id="vid">🎬 ویدئوی تدریس</button></div></div>
+
+<div class="m s" id="intro"><div class="bx">
+<small>سیزدهمین جشنوارهٔ ملی تولید محتوای آموزشی و تربیتی (الکترونیکی) رشد</small>
+<h2>🤖 ماجرای ربات گنج‌یاب پایتون</h2>
+<p>بازی تعاملی و سه‌بعدی آموزش برنامه‌نویسی پایتون</p>
+<div class="cr"><b>طراح بازی: مرضیه آقاعلی</b><br>درس: طراح سایت (۲۱۱۲۹۱) ـ پودمان اول: برنامه‌نویسی پایتون<br>پایهٔ یازدهم دورهٔ دوم متوسطه ـ شاخهٔ فنی و حرفه‌ای<br>گروه برق و رایانه ـ رشتهٔ شبکه و نرم‌افزار رایانه</div>
+<p style="font-size:14px">با انتخاب درست مقدارها، کد پایتون ربات را کامل کن تا گنج‌ها را پیدا کند. صفحه را بکشید تا دنیای سه‌بعدی بچرخد؛ روی 📺 کلاس ویدئویی من در دنیای بازی بزنید!</p>
+<button class="g" style="margin-top:10px;width:100%" onclick="intro.classList.remove('s')">شروع ماجرا ▶</button>
+</div></div>
+<div class="m" id="md"><div class="bx" id="mb"></div></div>
+<div class="m" id="vm"><div class="bx"><h2>🎬 ویدئوی تدریس کتاب طراح سایت</h2><div class="r" id="vt"></div><iframe id="vf" allowfullscreen></iframe><div id="vl"></div><button onclick="closeV()" style="width:100%">بستن</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id),fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const V=(id,t)=>[id,t];
+const MV=(...a)=>({m:a}),ER=e=>({e});
+const L=[
+{t:'متغیر و نوع داده',u:1,s:'ربات باید ۳ خانه جلو برود تا به گنج برسد. مقدار درست متغیر steps را انتخاب کن.',g:[3],tg:3,o:[['2','3','"3"','3.5']],code:['steps = ¦','move(steps)'],
+ v:[V('pbru7wc','متغیر، نوع داده، عملگرها')],h:'move فقط عدد صحیح (int) می‌گیرد. هر چیزی داخل " " رشته (str) است!',n:'"3" رشته و 3 عدد صحیح است؛ نوع داده مهم است.',
+ f:c=>c[0][0]=='"'?ER('TypeError: steps از نوع str است، نه int'):c[0].includes('.')?ER('TypeError: عدد اعشاری (float) تعداد خانه نیست'):MV(+c[0])},
+{t:'ورودی و تبدیل نوع',u:1,s:'کاربر عدد ۴ را وارد می‌کند. ربات باید دقیقاً ۴ خانه برود. input() همیشه چه نوعی برمی‌گرداند؟',g:[4],tg:4,o:[['input()','int(input())','float(input())']],code:['# ورودی کاربر: 4','n = ¦','move(n)'],
+ v:[V('hcxhrk0','نامگذاری، تبدیل نوع، input')],h:'خروجی input() همیشه رشته است؛ برای عدد صحیح آن را با int() تبدیل کن.',n:'input() رشته برمی‌گرداند؛ با int() به عدد صحیح تبدیل می‌شود.',
+ f:c=>c[0]=='int(input())'?MV(4):ER(c[0]=='input()'?'TypeError: ورودی از نوع str است. تبدیل نوع فراموش شده!':'TypeError: float نمی‌تواند تعداد خانه باشد')},
+{t:'لیست و اندیس',u:1,s:'سه گنج در خانه‌های ۲، ۴ و ۵ هستند. ربات باید به گنج «دوم» برسد. اندیس لیست از چند شروع می‌شود؟',g:[2,4,5],tg:4,o:[['0','1','2']],code:['gems = [2, 4, 5]','move(gems[¦])'],
+ v:[V('lxqf981','لیست')],h:'اندیس در پایتون از صفر شروع می‌شود؛ پس عنصر دوم اندیس ۱ دارد.',n:'اندیس لیست از 0 شروع می‌شود.',
+ f:c=>MV([2,4,5][+c[0]])},
+{t:'شرط if',u:1,s:'در ورود به غار فقط افراد ۱۸ ساله و بالاتر مجازند. ربات ۱۸ ساله است. عملگر مقایسهٔ درست کدام است؟',g:[4],tg:4,o:[['>','>=','<']],code:['age = 18','if age ¦ 18:','    move(4)'],
+ v:[V('zdrp3ti','if و عملگرهای منطقی'),V('lis272m','if else'),V('llev0pz','elif')],h:'«۱۸ و بالاتر» یعنی بزرگ‌تر یا مساوی.',n:'عملگر >= یعنی بزرگ‌تر یا مساوی.',
+ f:c=>MV(...(c[0]=='>='?[4]:[]))},
+{t:'حلقهٔ for و range',u:1,s:'پنج گنج پشت سر هم قرار دارند. ربات باید در هر گام یک خانه برود و همهٔ آنها را جمع کند.',g:[1,2,3,4,5],tg:'all',o:[['4','5','6']],code:['for i in range(¦):','    move(1)'],
+ v:[V('fkzc358','for'),V('vty962i','کاربرد for و range'),V('itjsoc8','range، break، continue')],h:'range(n) دقیقاً n بار تکرار می‌کند: ۰ تا n-1.',n:'range(5) پنج بار حلقه را تکرار می‌کند.',
+ f:c=>MV(...Array(+c[0]).fill(1))},
+{t:'حلقهٔ while',u:1,s:'انرژی ربات ۵ است و هر گام ۱ واحد مصرف می‌کند. ربات باید دقیقاً ۳ خانه برود تا انرژی‌اش به ۲ برسد.',g:[3],tg:3,o:[['0','2','4']],code:['energy = 5','while energy > ¦:','    move(1)','    energy -= 1'],
+ v:[V('mqt0b06','while')],h:'حلقه تا وقتی شرط درست است ادامه دارد. انرژی از ۵ به ۲ برسد = ۳ بار.',n:'while تا وقتی شرط درست است تکرار می‌کند.',
+ f:c=>MV(...Array(Math.max(0,5-c[0])).fill(1))},
+{t:'دیکشنری',u:1,s:'پشت هر در رنگی یک عدد پنهان است. ربات باید ۳ خانه برود. کلید درست دیکشنری را انتخاب کن.',g:[3],tg:3,o:[['"red"','"blue"','"green"','green']],code:['door = {"red": 2, "blue": 4, "green": 3}','move(door[¦])'],
+ v:[V('gqh0n8r','dictionary'),V('kua049x','دیکشنری')],h:'کلید رشته است، پس باید داخل " " باشد؛ مقدار 3 مال کدام کلید است؟',n:'دیکشنری با «کلید» به «مقدار» می‌رسد.',
+ f:c=>c[0]=='green'?ER('NameError: name green is not defined'):MV({'"red"':2,'"blue"':4,'"green"':3}[c[0]])},
+{t:'تابع، آرگومان و مقدار پیش‌فرض',u:2,s:'ربات باید در مجموع ۵ خانه برود. تابع walk اگر آرگومان نگیرد، ۲ خانه می‌رود.',g:[5],tg:5,o:[['2','3','5']],code:['def walk(n=2):','    move(n)','walk()','walk(¦)'],
+ v:[V('jjn49yv','تابع، آرگومان و پارامتر'),V('eoevk5d','مقدار پیش‌فرض'),V('otsx656','مقدار بازگشتی')],h:'walk() یک بار ۲ خانه رفته؛ باقی‌مانده ۳ خانه است.',n:'پارامتر می‌تواند مقدار پیش‌فرض داشته باشد.',
+ f:c=>MV(2,+c[0])},
+{t:'ماژول‌ها',u:2,s:'ربات باید ۴ خانه برود. تابع sqrt ریشهٔ دوم می‌گیرد. چه عددی بدهیم؟',g:[4],tg:4,o:[['4','16','25','"16"']],code:['from math import sqrt','move(int(sqrt(¦)))'],
+ v:[V('itr342x','ماژول استاندارد'),V('bqbg8r3','from ... import'),V('unnc376','ماژول محلی')],h:'ریشهٔ دوم چه عددی ۴ است؟ عدد را بدون " " بنویس.',n:'با from … import فقط تابع لازم را از ماژول می‌آوریم.',
+ f:c=>c[0]=='"16"'?ER('TypeError: sqrt عدد می‌خواهد، نه رشته'):MV(Math.round(Math.sqrt(+c[0])))}
+];
+let lv=0,ch=[],fails=0,hints=0,best=[],open=1,an=null,sel=0;
+try{best=JSON.parse(localStorage.getItem('prb')||'[]');open=Math.min(L.length,best.length+1)}catch(e){}
+function dots(){$('dots').innerHTML='';L.forEach((l,i)=>{const d=document.createElement('div');d.className='d'+(i==lv?' on':'')+(best[i]?' ok':'')+(i>=open?' lk':'');d.textContent=fa(i+1);d.onclick=()=>i<open&&go(i);$('dots').append(d)});$('sc').textContent='⭐ '+fa(best.reduce((a,b)=>a+(b||0),0))}
+function go(i){rx=0;fall=0;mode='idle';lv=i;fails=0;hints=0;an=null;const l=L[i];ch=l.o.map(a=>a[0]);$('tag').textContent=`مرحله ${fa(i+1)} از ${fa(L.length)} ـ واحد یادگیری ${fa(l.u)} ـ ${l.t}`;$('story').textContent='🎯 '+l.s;
+ $('code').innerHTML='';let k=0;l.code.forEach(line=>{const r=document.createElement('div'),p=line.split('¦');p.forEach((t,j)=>{r.append(t);if(j<p.length-1){const x=k++,s=document.createElement('select');l.o[x].forEach(o=>s.add(new Option(o,o)));s.onchange=()=>ch[x]=s.value;r.append(s)}});$('code').append(r)});
+ $('out').textContent='>>> منتظر اجرای برنامه';dots()}
+function modal(h){$('mb').innerHTML=h;$('md').classList.add('s')}
+function closeM(){$('md').classList.remove('s')}
+$('hint').onclick=()=>{hints++;$('out').textContent='💡 دستیار هوشمند: '+L[lv].h+(fails>1?'\n🎬 اگر هنوز مطمئن نیستی، ویدئوی تدریس را ببین.':'')};
+$('vid').onclick=()=>openV(lv);
+function openV(i){const l=L[i];$('vt').innerHTML='';l.v.forEach((v,j)=>{const b=document.createElement('button');b.textContent=v[1];b.onclick=()=>pv(v);$('vt').append(b)});pv(l.v[0]);$('vm').classList.add('s')}
+function pv(v){$('vf').src='https://www.aparat.com/video/video/embed/videohash/'+v[0]+'/vt/frame';$('vl').innerHTML='اگر ویدئو پخش نشد: <a target="_blank" rel="noopener" href="https://www.aparat.com/v/'+v[0]+'">مشاهده در آپارات</a>'}
+function closeV(){$('vf').src='';$('vm').classList.remove('s')}
+$('run').onclick=()=>{if(an)return;const l=L[lv],r=l.f(ch);let pos=0,path=[0],e=r.e;if(!e)for(const n of r.m){for(let i=0;i<n&&!e;i++){pos++;path.push(pos);if(pos>5)e='IndexError: ربات از صفحهٔ بازی بیرون افتاد!'}if(e)break}
+ rx=0;fall=0;mode='idle';$('out').textContent='>>> python main.py\n';an={p:path,e,pos,i:0,t:0}};
+function fin(){const l=L[lv],a=an;let ok=false,msg=a.e;if(!msg){if(l.tg=='all'){const n=l.g.filter(x=>a.p.includes(x)).length;ok=n==l.g.length;msg=ok?'':`فقط ${fa(n)} گنج از ${fa(l.g.length)} گنج جمع شد.`}else{ok=a.pos==l.tg;msg=ok?'':`ربات به خانهٔ ${fa(a.pos)} رسید، ولی گنج در خانهٔ ${fa(l.tg)} است.`}}
+ an=null;
+ if(!ok){if(!a.e)SF.err();fails++;mode='fail';$('out').textContent+='❌ '+msg+(fails>1?'\n💡 دکمهٔ دستیار هوشمند را بزن.':'');return}
+ const sc=Math.max(30,100-fails*15-hints*10),st=sc>=85?3:sc>=60?2:1;best[lv]=Math.max(best[lv]||0,sc);try{localStorage.setItem('prb',JSON.stringify(best))}catch(e){}
+ open=Math.max(open,Math.min(L.length,lv+2));dots();$('out').textContent+='✅ گنج پیدا شد!';mode='win';wt=0;SF.win();
+ const last=lv==L.length-1&&best.filter(Boolean).length==L.length;
+ setTimeout(()=>modal(last?end(sc):`<h2>🎉 آفرین!</h2><p style="font-size:26px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</p><p>امتیاز این مرحله: ${fa(sc)}</p><div class="cr">📘 نکتهٔ کتاب: ${l.n}</div><div class="r"><button onclick="closeM()">دوباره</button><button class="g" onclick="closeM();go(${Math.min(lv+1,L.length-1)})">مرحلهٔ بعد ▶</button></div>`),700)}
+function end(sc){const t=best.reduce((a,b)=>a+(b||0),0);return`<h2>🏆 ماجراجوی پایتون شدی!</h2><p>همهٔ ${fa(L.length)} مرحله را تمام کردی. امتیاز کل: <b>${fa(t)}</b> از ${fa(L.length*100)}</p><div class="cr">طراح بازی: <b>مرضیه آقاعلی</b><br>درس طراح سایت ـ پودمان اول: برنامه‌نویسی پایتون</div><div class="cr">🎮 حالا خودت بازی بساز! ویدئوهای پروژهٔ ساخت بازی:<br><a target="_blank" rel="noopener" href="https://www.aparat.com/v/zai60o9">توضیحات ایجاد بازی</a> ـ <a target="_blank" rel="noopener" href="https://www.aparat.com/v/pxfechy">ایجاد بازی</a><br><a target="_blank" rel="noopener" href="https://www.aparat.com/tarah_site">همهٔ ویدئوهای تدریس در آپارات</a></div><div class="r"><button onclick="closeM()">بستن</button><button class="g" onclick="best=[];open=1;try{localStorage.removeItem('prb')}catch(e){};closeM();go(0)">شروع دوباره</button></div>`}
+let mode='idle',wt=0;
+// ---- صدا ----
+let AC=null,snd=true,mus=false;try{snd=localStorage.getItem('snd')!='0';mus=localStorage.getItem('mus')=='1'}catch(e){}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC}
+function tn(f,d,t,v,s){if(!snd)return;const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+(s||0);o.type=t||'sine';o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v||.15,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+d)}
+const SF={step:()=>tn(220+Math.random()*40,.08,'square',.05),gem:()=>{tn(880,.1,'triangle');tn(1320,.2,'triangle',.15,.08)},err:()=>{tn(180,.3,'sawtooth',.12);tn(120,.4,'sawtooth',.12,.15)},win:()=>[523,659,784,1047].forEach((f,i)=>tn(f,.25,'triangle',.15,i*.12)),click:()=>tn(600,.05,'sine',.08)};
+const PN=[262,330,392,330,294,392,440,392];let mi=0;setInterval(()=>{if(mus&&snd&&AC&&AC.state=='running')tn(PN[mi++%8],.5,'sine',.04)},500);
+function ui(){$('bs').textContent=snd?'🔊':'🔇';$('bm').style.opacity=mus&&snd?1:.45;try{localStorage.setItem('snd',snd?1:0);localStorage.setItem('mus',mus?1:0)}catch(e){}}
+$('bs').onclick=()=>{snd=!snd;ui();SF.click()};$('bm').onclick=()=>{mus=!mus;if(mus)snd=true;ac();ui()};
+document.addEventListener('pointerdown',()=>ac(),{once:true});
+document.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!='bs')SF.click()});ui();
+
+// ---- موتور سه‌بعدی ----
+const C=$('c'),X=C.getContext('2d'),cam={y:.45,p:.8,d:13};let W=1,H=1,F=[],tv=null,T=0;
+function rs(){const r=C.getBoundingClientRect(),d=devicePixelRatio||1;C.width=r.width*d;C.height=r.height*d;X.setTransform(d,0,0,d,0,0);W=r.width;H=r.height}addEventListener('resize',rs);
+function pj(x,y,z){x-=2.5;const a=cam.y,x1=x*Math.cos(a)-z*Math.sin(a),z1=x*Math.sin(a)+z*Math.cos(a),b=cam.p,y2=y*Math.cos(b)+z1*Math.sin(b),z2=-y*Math.sin(b)+z1*Math.cos(b)+cam.d,f=Math.min(W*1.9,H*2.5)/z2;return[W/2+x1*f,H*.62-y2*f,z2]}
+function fc(p,c,k){F.push([p.map(q=>pj(...q)),c,k])}
+function box(x,y,z,w,h,d,c){const a=x-w/2,b=x+w/2,e=z-d/2,f=z+d/2,t=y+h;fc([[a,t,e],[b,t,e],[b,t,f],[a,t,f]],c,1);fc([[a,y,f],[b,y,f],[b,t,f],[a,t,f]],c,.8);fc([[a,y,e],[b,y,e],[b,t,e],[a,t,e]],c,.6);fc([[a,y,e],[a,y,f],[a,t,f],[a,t,e]],c,.7);fc([[b,y,e],[b,y,f],[b,t,f],[b,t,e]],c,.55)}
+function gem(x,y,z,r,c){const v=[[0,r*1.3,0],[0,-r*1.3,0]],R=[];for(let i=0;i<4;i++){const a=T*2+i*Math.PI/2;R.push([x+Math.cos(a)*r,y,z+Math.sin(a)*r])}const tp=[x,y+r*1.3,z],bt=[x,y-r*1.3,z];for(let i=0;i<4;i++){fc([tp,R[i],R[(i+1)%4]],c,.7+.3*(i%2));fc([bt,R[i],R[(i+1)%4]],c,.45+.25*(i%2))}}
+let rx=0,fall=0;
+function draw(dt){T+=dt;X.clearRect(0,0,W,H);F=[];const l=L[lv];
+ if(an){an.t+=dt/.38;const p=an.p;while(an.t>=1&&an.i<p.length-1){an.t-=1;an.i++;SF.step();if(l.g.includes(an.p[an.i]))SF.gem()}
+  if(an.i>=p.length-1){rx=p[p.length-1];if(an.e){fall+=dt*4}else fall=0;if(!an.d){an.d=1;an.w=0;if(an.e)SF.err()}an.w+=dt;if(an.w>(an.e?1:.5))fin()}else rx=p[an.i]+(p[an.i+1]-p[an.i])*an.t}
+ else if(mode=='idle'||mode=='fail'&&0){}
+ if(!an&&mode!='win'){}
+ for(let i=0;i<6;i++)for(let z=-1;z<=1;z++){const gx=l.g.includes(i);box(i,0,z*1.0,1,.1,1,i==0?[46,160,67]:gx&&z==0?[150,115,25]:(i+z)%2?[44,76,150]:[58,92,170])}
+ [-.5,6.2].forEach((x,k)=>box(x,0,-1.8+k*0,.3,.4+k*.3,.3,[60,60,110]));
+ box(-1.9,.05,0,.5,1,1.4,[30,32,56]);const px=-1.9+.26,pu=.5+.5*Math.sin(T*3);fc([[px,.2,-.6],[px,.2,.6],[px,.85,.6],[px,.85,-.6]],[40+60*pu,150,255],1);
+ const c0=pj(px,.52,0);tv={x:c0[0],y:c0[1],r:Math.max(22,200/c0[2]*1.2)};
+ l.g.forEach(x=>{const got=an?an.p.slice(0,an.i+1).includes(x)&&rx>=x-.3:mode=='win'&&(l.tg=='all'||x==l.tg||l.tg!=x&&0);if(!got&&!(mode=='win'&&(l.tg=='all'||x==l.tg)))gem(x,.75+.1*Math.sin(T*3+x),0,.26,x==l.tg||l.tg=='all'?[255,205,40]:[150,190,230])});
+ const bob=an&&!an.e?Math.abs(Math.sin(T*14))*.12:Math.sin(T*3)*.04,dy=-fall*fall*.9,ec=an&&an.e?[220,60,60]:[55,118,171];
+ if(dy>-6){box(rx,.1+bob+dy,0,.6,.55,.6,ec);box(rx,.7+bob+dy,0,.5,.4,.5,[255,212,59]);box(rx+.26,.82+bob+dy,-.12,.04,.1,.1,[10,10,10]);box(rx+.26,.82+bob+dy,.12,.04,.1,.1,[10,10,10]);box(rx,1.1+bob+dy,0,.06,.25,.06,[230,70,70])}
+ F.sort((a,b)=>(b[0].reduce((s,q)=>s+q[2],0)/b[0].length)-(a[0].reduce((s,q)=>s+q[2],0)/a[0].length));
+ for(const[p,c,k]of F){X.beginPath();p.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.closePath();X.fillStyle=`rgb(${c.map(v=>Math.min(255,v*k)|0)})`;X.fill();X.strokeStyle='#0006';X.lineWidth=.7;X.stroke()}
+ X.textAlign='center';X.font='bold 22px sans-serif';X.fillText('▶',tv.x,tv.y+8);X.font='12px sans-serif';X.fillStyle='#ffd43b';X.fillText('📺 کلاس ویدئویی',tv.x,tv.y-tv.r*.9)}
+let last=performance.now();(function loop(n){draw(Math.min(.05,(n-last)/1000));last=n;requestAnimationFrame(loop)})(last);
+let dr=null;C.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,m:0};C.setPointerCapture(e.pointerId)};
+C.onpointermove=e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;dr.m+=Math.abs(dx)+Math.abs(dy);cam.y+=dx*.008;cam.p=Math.max(.35,Math.min(1.25,cam.p+dy*.006));dr.x=e.clientX;dr.y=e.clientY};
+C.onpointerup=e=>{if(dr&&dr.m<8&&tv){const r=C.getBoundingClientRect();if(Math.hypot(e.clientX-r.left-tv.x,e.clientY-r.top-tv.y)<tv.r)openV(lv)}dr=null};
+rs();go(0);
+</script></body></html>
